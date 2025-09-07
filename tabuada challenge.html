@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabuada Challenge: Fases & Recompensas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #b21f1f;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        
+        .score, .level, .coins {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-area {
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .level-info {
+            font-size: 1.3rem;
+            color: #1a2a6c;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .question {
+            font-size: 2.8rem;
+            color: #1a2a6c;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .option {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feedback {
+            font-size: 1.5rem;
+            margin: 15px 0;
+            min-height: 40px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .correct {
+            color: #2e7d32;
+            background-color: #e8f5e9;
+            animation: pulse 0.5s;
+        }
+        
+        .incorrect {
+            color: #c62828;
+            background-color: #ffebee;
+            animation: shake 0.5s;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        #game-screen {
+            display: block;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 15px 5px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .reward-notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 215, 0, 0.9);
+            color: #1a2a6c;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            display: none;
+        }
+        
+        .shop-item {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .shop-item button {
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+        
+        @keyframes coin {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        
+        .coin-animation {
+            position: absolute;
+            font-size: 2rem;
+            animation: coin 1s forwards;
+            z-index: 10;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .question {
+                font-size: 2.2rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tabuada Challenge</h1>
+            <div class="subtitle">Fases & Recompensas - Tabuadas do 6 e 7</div>
+        </div>
+        
+        <!-- Tela de Jogo -->
+        <div id="game-screen" class="screen">
+            <div class="stats">
+                <div class="score">Pontos: <span id="score">0</span></div>
+                <div class="level">Fase: <span id="level">1</span></div>
+                <div class="coins">Moedas: <span id="coins">0</span> 🪙</div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progresso</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress" class="progress"></div>
+                </div>
+            </div>
+            
+            <div class="game-area">
+                <div class="level-info" id="level-info">Fase 1: Tabuada do 6</div>
+                <div id="question" class="question">6 x 7 = ?</div>
+                
+                <div class="options">
+                    <div class="option" data-value="0">42</div>
+                    <div class="option" data-value="1">48</div>
+                    <div class="option" data-value="2">36</div>
+                    <div class="option" data-value="3">45</div>
+                </div>
+                
+                <div id="feedback" class="feedback"></div>
+            </div>
+            
+            <button id="shop-btn" class="btn">Loja de Recompensas</button>
+        </div>
+        
+        <!-- Tela de Loja -->
+        <div id="shop-screen" class="screen">
+            <h2>🛒 Loja de Recompensas</h2>
+            <div class="stats">
+                <div class="coins">Suas moedas: <span id="shop-coins">0</span> 🪙</div>
+            </div>
+            
+            <div class="shop-item">
+                <div>
+                    <h3>Dica de Resposta</h3>
+                    <p>Revela a resposta correta em uma questão difícil</p>
+                </div>
+                <button onclick="buyHint()">10 🪙</button>
+            </div>
+            
+            <div class="shop-item">
+                <div>
+                    <h3>Pulo de Fase</h3>
+                    <p>Avança para a próxima fase imediatamente</p>
+                </div>
+                <button onclick="buySkip()">25 🪙</button>
+            </div>
+            
+            <div class="shop-item">
+                <div>
+                    <h3>Tema Exclusivo</h3>
+                    <p>Desbloqueia um visual especial para o jogo</p>
+                </div>
+                <button onclick="buyTheme()">50 🪙</button>
+            </div>
+            
+            <button id="back-btn" class="btn">Voltar ao Jogo</button>
+        </div>
+        
+        <!-- Tela de Recompensa -->
+        <div id="reward-screen" class="screen">
+            <h2>🎉 Parabéns! 🎉</h2>
+            <div class="question">Você completou a fase <span id="reward-level">1</span>!</div>
+            <div id="reward-message" class="feedback">Recompensa: 10 moedas</div>
+            <div id="special-reward" class="feedback" style="display:none;"></div>
+            <button id="next-level-btn" class="btn">Próxima Fase</button>
+        </div>
+        
+        <!-- Notificação de Recompensa -->
+        <div id="reward-notification" class="reward-notification">
+            <div id="reward-text">+10 Moedas!</div>
+            <div>🪙🪙🪙</div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const gameScreen = document.getElementById('game-screen');
+        const shopScreen = document.getElementById('shop-screen');
+        const rewardScreen = document.getElementById('reward-screen');
+        const questionElement = document.getElementById('question');
+        const scoreElement = document.getElementById('score');
+        const levelElement = document.getElementById('level');
+        const coinsElement = document.getElementById('coins');
+        const shopCoinsElement = document.getElementById('shop-coins');
+        const levelInfoElement = document.getElementById('level-info');
+        const feedbackElement = document.getElementById('feedback');
+        const progressBar = document.getElementById('progress');
+        const progressPercent = document.getElementById('progress-percent');
+        const options = document.querySelectorAll('.option');
+        const shopBtn = document.getElementById('shop-btn');
+        const backBtn = document.getElementById('back-btn');
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        const rewardNotification = document.getElementById('reward-notification');
+        const rewardText = document.getElementById('reward-text');
+        const rewardLevel = document.getElementById('reward-level');
+        const rewardMessage = document.getElementById('reward-message');
+        const specialReward = document.getElementById('special-reward');
+        
+        // Variáveis do jogo
+        let score = 0;
+        let coins = 0;
+        let currentLevel = 1;
+        let currentQuestion;
+        let correctAnswers = 0;
+        let questionsInLevel = 5;
+        let questionsAnswered = 0;
+        let gameActive = true;
+        
+        // Iniciar o jogo
+        startGame();
+        
+        // Adicionar event listeners
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                if (gameActive) {
+                    checkAnswer(parseInt(option.dataset.value));
+                }
+            });
+        });
+        
+        shopBtn.addEventListener('click', showShop);
+        backBtn.addEventListener('click', showGame);
+        nextLevelBtn.addEventListener('click', nextLevel);
+        
+        function startGame() {
+            // Reiniciar variáveis do jogo
+            score = 0;
+            coins = 0;
+            currentLevel = 1;
+            correctAnswers = 0;
+            questionsAnswered = 0;
+            gameActive = true;
+            
+            // Atualizar a interface
+            updateStats();
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            levelInfoElement.textContent = getLevelInfo();
+            
+            // Mostrar tela de jogo
+            showGame();
+            
+            // Iniciar a primeira pergunta
+            nextQuestion();
+        }
+        
+        function showGame() {
+            gameScreen.style.display = 'block';
+            shopScreen.style.display = 'none';
+            rewardScreen.style.display = 'none';
+        }
+        
+        function showShop() {
+            gameScreen.style.display = 'none';
+            shopScreen.style.display = 'block';
+            rewardScreen.style.display = 'none';
+            shopCoinsElement.textContent = coins;
+        }
+        
+        function showReward() {
+            gameScreen.style.display = 'none';
+            shopScreen.style.display = 'none';
+            rewardScreen.style.display = 'block';
+            
+            rewardLevel.textContent = currentLevel;
+            const coinsEarned = currentLevel * 10;
+            rewardMessage.textContent = `Recompensa: ${coinsEarned} moedas`;
+            
+            // Recompensa especial a cada 3 níveis
+            if (currentLevel % 3 === 0) {
+                specialReward.style.display = 'block';
+                specialReward.textContent = `Recompensa especial: ${currentLevel * 5} moedas extras!`;
+            } else {
+                specialReward.style.display = 'none';
+            }
+        }
+        
+        function nextQuestion() {
+            // Esconder feedback
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            
+            // Gerar nova pergunta baseada no nível atual
+            currentQuestion = generateQuestion();
+            questionElement.textContent = currentQuestion.text;
+            
+            // Mostrar opções de resposta
+            options.forEach((option, index) => {
+                option.textContent = currentQuestion.options[index];
+                option.style.pointerEvents = 'auto';
+                option.style.opacity = '1';
+                option.style.background = 'linear-gradient(135deg, #1a2a6c, #b21f1f)';
+            });
+            
+            questionsAnswered++;
+            
+            // Atualizar barra de progresso
+            updateProgressBar();
+        }
+        
+        function generateQuestion() {
+            let table, multiplier;
+            
+            // Definir a dificuldade baseada no nível atual
+            if (currentLevel <= 3) {
+                // Fases 1-3: Tabuada do 6
+                table = 6;
+                multiplier = Math.floor(Math.random() * 5) + 1; // 1 a 5
+            } else if (currentLevel <= 6) {
+                // Fases 4-6: Tabuada do 7
+                table = 7;
+                multiplier = Math.floor(Math.random() * 5) + 1; // 1 a 5
+            } else {
+                // Fases 7+: Mistura das tabuadas do 6 e 7
+                table = Math.random() > 0.5 ? 6 : 7;
+                multiplier = Math.floor(Math.random() * 10) + 1; // 1 a 10
+            }
+            
+            const correctAnswer = table * multiplier;
+            
+            // Gerar opções de resposta
+            let options = [correctAnswer];
+            
+            // Adicionar respostas incorretas
+            while (options.length < 4) {
+                let wrongAnswer;
+                
+                // 70% de chance de ser um valor próximo
+                if (Math.random() > 0.3) {
+                    let offset = Math.floor(Math.random() * 5) + 1;
+                    if (Math.random() > 0.5) offset = -offset;
+                    wrongAnswer = correctAnswer + offset;
+                } else {
+                    // Valor aleatório
+                    wrongAnswer = Math.floor(Math.random() * 70) + 1;
+                }
+                
+                // Garantir que não seja negativo, não seja repetido e não seja a resposta correta
+                if (wrongAnswer > 0 && !options.includes(wrongAnswer) && wrongAnswer !== correctAnswer) {
+                    options.push(wrongAnswer);
+                }
+            }
+            
+            // Embaralhar opções
+            options = shuffleArray(options);
+            
+            return {
+                text: `${table} × ${multiplier} = ?`,
+                answer: correctAnswer,
+                options: options
+            };
+        }
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        function checkAnswer(selectedIndex) {
+            const selectedValue = parseInt(currentQuestion.options[selectedIndex]);
+            const isCorrect = selectedValue === currentQuestion.answer;
+            
+            // Desabilitar cliques nas opções
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (isCorrect) {
+                // Resposta correta
+                feedbackElement.textContent = 'Correto! +10 pontos 🎉';
+                feedbackElement.className = 'feedback correct';
+                options[selectedIndex].style.background = 'linear-gradient(135deg, #00b09b, #96c93d)';
+                
+                // Atualizar pontuação
+                score += 10;
+                correctAnswers++;
+                
+                // Animação de moeda
+                createCoinAnimation();
+            } else {
+                // Resposta incorreta
+                feedbackElement.textContent = `Incorreto! A resposta era ${currentQuestion.answer}.`;
+                feedbackElement.className = 'feedback incorrect';
+                options[selectedIndex].style.background = 'linear-gradient(135deg, #ff416c, #ff4b2b)';
+                
+                // Destacar a resposta correta
+                const correctIndex = currentQuestion.options.indexOf(currentQuestion.answer);
+                options[correctIndex].style.background = 'linear-gradient(135deg, #00b09b, #96c93d)';
+            }
+            
+            // Atualizar interface
+            updateStats();
+            
+            // Verificar se completou o nível
+            if (questionsAnswered >= questionsInLevel) {
+                completeLevel();
+            } else {
+                // Próxima pergunta após um breve delay
+                setTimeout(nextQuestion, 1500);
+            }
+        }
+        
+        function completeLevel() {
+            gameActive = false;
+            
+            // Calcular recompensa
+            const baseReward = currentLevel * 10;
+            let bonusReward = 0;
+            
+            // Bônus por desempenho (acima de 80% de acertos)
+            const accuracy = (correctAnswers / questionsInLevel) * 100;
+            if (accuracy >= 80) {
+                bonusReward = Math.floor(accuracy / 10);
+            }
+            
+            // Recompensa especial a cada 3 níveis
+            if (currentLevel % 3 === 0) {
+                bonusReward += currentLevel * 5;
+            }
+            
+            const totalReward = baseReward + bonusReward;
+            coins += totalReward;
+            
+            // Mostrar notificação de recompensa
+            rewardText.textContent = `+${totalReward} Moedas!`;
+            rewardNotification.style.display = 'block';
+            
+            setTimeout(() => {
+                rewardNotification.style.display = 'none';
+                showReward();
+            }, 1500);
+            
+            // Atualizar interface
+            updateStats();
+        }
+        
+        function nextLevel() {
+            currentLevel++;
+            questionsAnswered = 0;
+            correctAnswers = 0;
+            gameActive = true;
+            
+            // Atualizar interface
+            updateStats();
+            levelInfoElement.textContent = getLevelInfo();
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            
+            showGame();
+            nextQuestion();
+        }
+        
+        function getLevelInfo() {
+            if (currentLevel <= 3) {
+                return `Fase ${currentLevel}: Tabuada do 6 (Fácil)`;
+            } else if (currentLevel <= 6) {
+                return `Fase ${currentLevel}: Tabuada do 7 (Médio)`;
+            } else {
+                return `Fase ${currentLevel}: Tabuadas do 6 e 7 (Difícil)`;
+            }
+        }
+        
+        function updateStats() {
+            scoreElement.textContent = score;
+            levelElement.textContent = currentLevel;
+            coinsElement.textContent = coins;
+        }
+        
+        function updateProgressBar() {
+            const progress = (questionsAnswered / questionsInLevel) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+        }
+        
+        function createCoinAnimation() {
+            const coin = document.createElement('div');
+            coin.className = 'coin-animation';
+            coin.textContent = '🪙';
+            coin.style.left = `${Math.random() * 80 + 10}%`;
+            document.querySelector('.game-area').appendChild(coin);
+            
+            setTimeout(() => {
+                coin.remove();
+            }, 1000);
+        }
+        
+        // Funções da loja (simuladas)
+        function buyHint() {
+            if (coins >= 10) {
+                coins -= 10;
+                alert("Dica comprada! Em uma questão difícil, clique em 'Loja de Recompensas' para usar sua dica.");
+                updateStats();
+                shopCoinsElement.textContent = coins;
+            } else {
+                alert("Você não tem moedas suficientes!");
+            }
+        }
+        
+        function buySkip() {
+            if (coins >= 25) {
+                coins -= 25;
+                alert("Pulo de fase comprado! Clique em 'Loja de Recompensas' durante uma fase para usá-lo.");
+                updateStats();
+                shopCoinsElement.textContent = coins;
+            } else {
+                alert("Você não tem moedas suficientes!");
+            }
+        }
+        
+        function buyTheme() {
+            if (coins >= 50) {
+                coins -= 50;
+                alert("Tema exclusivo desbloqueado! Em breve você poderá personalizar seu jogo.");
+                updateStats();
+                shopCoinsElement.textContent = coins;
+            } else {
+                alert("Você não tem moedas suficientes!");
+            }
+        }
+    </script>
+</body>
+</html>
